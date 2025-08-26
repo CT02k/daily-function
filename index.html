@@ -3,88 +3,133 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Adivinhe a Função!</title>
-  <link href="assets/style.css" rel="stylesheet">
+  <title>Functle</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input[type=number] {
-      appearance: textfield;
-      -moz-appearance: textfield;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
-<body class="bg-zinc-950 text-white flex flex-col items-center justify-center h-screen">
+<body class="bg-zinc-900 text-white flex flex-col items-center justify-center min-h-screen px-4">
 
-  <div class="main flex items-center justify-between w-full px-96">
-    <div class="left flex flex-col bg-zinc-900 items-center justify-center w-96 h-96 rounded-lg">
-      <label for="inputX" class="text-xl font-semibold mb-5">Digite um valor para x:</label>
+  <!-- Modal Explicativo -->
+  <div id="modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-zinc-900 p-6 rounded-lg w-full max-w-md text-sm">
+      <h2 class="text-xl font-bold mb-4">Como jogar</h2>
+      <p class="mb-2">Você precisa descobrir qual é a função secreta do dia.</p>
+      <ul class="list-disc list-inside mb-2">
+        <li>Use o campo da esquerda para testar valores de <code>x</code>.</li>
+        <li>Você tem 5 tentativas de teste.</li>
+        <li>Quando achar que sabe a função, escreva-a no campo à direita (ex: <code>2*x+3</code>).</li>
+        <li>Você vence se a sua função gerar os mesmos resultados da função secreta.</li>
+      </ul>
+      <button onclick="closeModal()"
+        class="w-full mt-5 px-4 py-2 bg-zinc-800 hover:bg-zinc-800/75 transition rounded-lg">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div
+    class="main flex flex-col md:flex-row items-center justify-between w-full max-w-7xl gap-8 md:gap-12 lg:gap-20 mt-8">
+
+    <!-- Left -->
+    <div
+      class="left flex flex-col border border-zinc-800 bg-zinc-900 items-center justify-center w-full max-w-sm min-h-[24rem] rounded-lg p-6">
+      <label for="inputX" class="text-xl font-semibold mb-5 text-center">Digite um valor para x:</label>
       <div class="flex items-center justify-center">
-        <p class="text-zinc-500 font-mono">f(</p>
+        <p class="text-zinc-500 font-mono"><span class="text-green-600">f</span>(</p>
         <input type="number"
-          class="bg-transparent border-zinc-500 border-b w-10 text-center outline-none text-yellow-600 bg-zinc-300/10 font-mono italic"
+          class="bg-transparent border-b border-zinc-500 w-16 text-center outline-none text-yellow-600 bg-zinc-300/10 font-mono italic"
           id="inputX">
         <p class="text-zinc-500 font-mono">)</p>
       </div>
       <button onclick="testValue()"
-        class="w-48 py-1.5 bg-gradient-to-b from-zinc-950/50 to-zinc-950 border border-zinc-900 transition hover:bg-zinc-950/60 mt-5 rounded-lg"
-        id="test">Testar (5/5)</button>
-
-      <div id="output" class="flex flex-col gap-2 mt-3 bg-zinc-950/50 rounded-lg p-4 w-48">
+        class="w-full max-w-xs py-1.5 mt-5 bg-zinc-800 hover:bg-zinc-800/75 transition rounded-lg" id="test">Testar
+        (5/5)</button>
+      <div id="output" class="flex flex-col gap-2 mt-3 bg-zinc-950/50 rounded-lg p-4 w-full max-w-xs">
       </div>
     </div>
-    <div class="flex flex-col items-center">
-      <h1 class="text-6xl text-zinc-500 font-mono mb-4"><span class="text-green-600">f</span>(<span
-          class="text-yellow-600">x</span>)</h1>
-      <h1 class="text-4xl font-semibold">Adivinhe a Função</h1>
-      <p id="count" class="font-mono text-xl text-zinc-400"></p>
+
+    <!-- Center -->
+    <div class="flex flex-col items-center text-center px-4">
+      <h1 class="text-5xl md:text-6xl text-zinc-500 font-mono mb-4"><span class="text-green-600">f</span>(<span
+          class="text-yellow-600 italic">x</span>)</h1>
+      <h1 class="text-3xl md:text-4xl font-semibold mb-2">Adivinhe a Função</h1>
+      <p id="count" class="font-mono text-xl text-zinc-400 mb-2"></p>
+      <p id="next-game" class="text-sm text-zinc-500 font-mono"></p>
     </div>
-    <div class="right flex flex-col bg-zinc-900 items-center justify-center w-96 h-96 rounded-lg">
-      <label for="guess" class="text-xl font-semibold mb-5">Qual é a função? (use x, ex: 2*x+3)</label>
+
+    <!-- Right -->
+    <div
+      class="right flex flex-col border border-zinc-800 bg-zinc-900 items-center justify-center w-full max-w-sm min-h-[24rem] rounded-lg p-6">
+      <label for="guess" class="text-xl font-semibold mb-5 text-center">Qual é a função? (use x, ex: 2*x+3)</label>
       <div class="flex items-center justify-center">
-        <p class="text-zinc-500 font-mono mr-3">f(<span class="text-yellow-600 font-mono italic">x</span>) =</p>
+        <p class="text-zinc-500 font-mono mr-3"><span class="text-green-600">f</span>(<span
+            class="text-yellow-600 font-mono italic">x</span>) =</p>
         <input type="text"
-          class="bg-transparent border-zinc-500 border-b w-32 text-center outline-none text-purple-600 bg-zinc-300/10 font-mono"
+          class="bg-transparent border-b border-zinc-500 w-64 text-center outline-none text-purple-600 bg-zinc-300/10 font-mono"
           id="guess">
       </div>
       <button onclick="checkFunction()"
-        class="w-48 py-1.5 cursor-pointer bg-gradient-to-b from-zinc-950/50 to-zinc-950 border border-zinc-900 transition hover:bg-zinc-950/60 mt-5 rounded-lg">Adivinhar</button>
-      <p id="resultado" class="mt-4"></p>
+        class="w-full max-w-xs py-1.5 mt-5 bg-zinc-800 hover:bg-zinc-800/75 transition rounded-lg">Adivinhar</button>
+      <p id="resultado" class="mt-4 text-center"></p>
+      <button id="share" onclick="shareResult()"
+        class="w-full max-w-xs hidden py-1.5 mt-5 bg-zinc-800 hover:bg-zinc-800/75 transition rounded-lg">Compartilhar</button>
     </div>
   </div>
 
+  <!-- Botão de ajuda -->
+  <div class="flex justify-center mt-8">
+    <button onclick="openModal()"
+      class="h-10 w-10 bg-zinc-800 hover:bg-zinc-800/75 transition font-mono rounded-lg">?</button>
+  </div>
+
   <script>
+    const modal = document.getElementById("modal");
+    function openModal() {
+      modal.classList.remove("hidden");
+    }
+    function closeModal() {
+      modal.classList.add("hidden");
+    }
+
+    const firstTime = localStorage.getItem("firstTime");
+    if (!firstTime) {
+      localStorage.setItem("firstTime", "false");
+      openModal();
+    }
+
     function getCurrentChallengeNumber() {
       const baseDate = new Date(2025, 7, 26);
       const today = new Date();
-
       baseDate.setHours(0, 0, 0, 0);
       today.setHours(0, 0, 0, 0);
-
       const msPerDay = 1000 * 60 * 60 * 24;
       const diffInMs = today - baseDate;
       const daysPassed = Math.floor(diffInMs / msPerDay);
-
       return daysPassed + 1;
     }
 
     const count = document.getElementById("count");
-    count.textContent = "#" + getCurrentChallengeNumber()
+    count.textContent = "#" + getCurrentChallengeNumber();
+
+    function updateNextGameCountdown() {
+      const now = new Date();
+      const tomorrow = new Date();
+      tomorrow.setHours(24, 0, 0, 0);
+      const diff = tomorrow - now;
+      const hours = String(Math.floor(diff / 1000 / 60 / 60)).padStart(2, "0");
+      const minutes = String(Math.floor(diff / 1000 / 60) % 60).padStart(2, "0");
+      const seconds = String(Math.floor(diff / 1000) % 60).padStart(2, "0");
+      document.getElementById("next-game").textContent = `Próximo jogo em ${hours}:${minutes}:${seconds}`;
+    }
+
+    setInterval(updateNextGameCountdown, 1000);
 
     function generateFunction(seed) {
       function random() {
         seed = (seed * 9301 + 49297) % 233280;
         return seed / 233280;
       }
-
       const type = random() < 0.5 ? "linear" : "quadratic";
-
       if (type === "linear") {
         const a = Math.floor(random() * 10) - 5;
         const b = Math.floor(random() * 20) - 10;
@@ -111,30 +156,29 @@
 
     let attempts = 0;
     const maxAttempts = 5;
+    let log = [];
 
     function testValue() {
       const x = parseFloat(document.getElementById("inputX").value);
       const testBtn = document.getElementById("test");
-
-      if (attempts >= maxAttempts) {
-        return;
-      }
-      if (isNaN(x)) return;
+      if (attempts >= maxAttempts || isNaN(x)) return;
 
       const y = secret(x);
       attempts++;
-      testBtn.textContent = `Testar ${5 - attempts}/5`
+      testBtn.textContent = `Testar ${maxAttempts - attempts}/${maxAttempts}`;
       const p = document.createElement("p");
-      const text = document.createTextNode(`f(${x}) = ${y}`);
-      p.appendChild(text);
+      p.textContent = `f(${x}) = ${y}`;
       document.getElementById("output").appendChild(p);
+      log.push({ x, y });
     }
 
     function checkFunction() {
       const input = document.getElementById("guess").value;
+      if (attempts == 0) {
+        return document.getElementById("resultado").innerText = `⚠️ Realize pelo menos um teste.`;
+      }
       try {
         const userFunc = new Function("x", "return " + input + ";");
-
         const testValues = [0, 1, 2, 3];
         for (let x of testValues) {
           if (userFunc(x) !== secret(x)) {
@@ -143,9 +187,18 @@
           }
         }
         document.getElementById("resultado").innerText = `✅ Parabéns! Você descobriu a função!`;
+        document.getElementById("share").classList.remove("hidden");
       } catch (e) {
         document.getElementById("resultado").innerText = "⚠️ Erro ao interpretar a função.";
       }
+    }
+
+    function shareResult() {
+      const challenge = getCurrentChallengeNumber();
+      const shareText = `Functle #${challenge} ${attempts}/${maxAttempts}\n${document.URL}`;
+      navigator.clipboard.writeText(shareText).then(() => {
+        alert("Resultado copiado para a área de transferência!");
+      });
     }
   </script>
 </body>
