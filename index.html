@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Adivinhe a Função!</title>
+  <link href="assets/style.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type=number] {
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-950 text-white flex flex-col items-center justify-center h-screen">
+
+  <div class="main flex items-center justify-between w-full px-96">
+    <div class="left flex flex-col bg-zinc-900 items-center justify-center w-96 h-96 rounded-lg">
+      <label for="inputX" class="text-xl font-semibold mb-5">Digite um valor para x:</label>
+      <div class="flex items-center justify-center">
+        <p class="text-zinc-500 font-mono">f(</p>
+        <input type="number"
+          class="bg-transparent border-zinc-500 border-b w-10 text-center outline-none text-yellow-600 bg-zinc-300/10 font-mono italic"
+          id="inputX">
+        <p class="text-zinc-500 font-mono">)</p>
+      </div>
+      <button onclick="testValue()"
+        class="w-48 py-1.5 bg-gradient-to-b from-zinc-950/50 to-zinc-950 border border-zinc-900 transition hover:bg-zinc-950/60 mt-5 rounded-lg"
+        id="test">Testar (5/5)</button>
+
+      <div id="output" class="flex flex-col gap-2 mt-3 bg-zinc-950/50 rounded-lg p-4 w-48">
+      </div>
+    </div>
+    <div class="flex flex-col items-center">
+      <h1 class="text-6xl text-zinc-500 font-mono mb-4"><span class="text-green-600">f</span>(<span
+          class="text-yellow-600">x</span>)</h1>
+      <h1 class="text-4xl font-semibold">Adivinhe a Função</h1>
+      <p id="count" class="font-mono text-xl text-zinc-400"></p>
+    </div>
+    <div class="right flex flex-col bg-zinc-900 items-center justify-center w-96 h-96 rounded-lg">
+      <label for="guess" class="text-xl font-semibold mb-5">Qual é a função? (use x, ex: 2*x+3)</label>
+      <div class="flex items-center justify-center">
+        <p class="text-zinc-500 font-mono mr-3">f(<span class="text-yellow-600 font-mono italic">x</span>) =</p>
+        <input type="text"
+          class="bg-transparent border-zinc-500 border-b w-32 text-center outline-none text-purple-600 bg-zinc-300/10 font-mono"
+          id="guess">
+      </div>
+      <button onclick="checkFunction()"
+        class="w-48 py-1.5 cursor-pointer bg-gradient-to-b from-zinc-950/50 to-zinc-950 border border-zinc-900 transition hover:bg-zinc-950/60 mt-5 rounded-lg">Adivinhar</button>
+      <p id="resultado" class="mt-4"></p>
+    </div>
+  </div>
+
+  <script>
+    function getCurrentChallengeNumber() {
+      const baseDate = new Date(2025, 7, 26);
+      const today = new Date();
+
+      baseDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const diffInMs = today - baseDate;
+      const daysPassed = Math.floor(diffInMs / msPerDay);
+
+      return daysPassed + 1;
+    }
+
+    const count = document.getElementById("count");
+    count.textContent = "#" + getCurrentChallengeNumber()
+
+    function generateFunction(seed) {
+      function random() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      }
+
+      const type = random() < 0.5 ? "linear" : "quadratic";
+
+      if (type === "linear") {
+        const a = Math.floor(random() * 10) - 5;
+        const b = Math.floor(random() * 20) - 10;
+        return {
+          func: x => a * x + b,
+          expression: `${a}*x${b >= 0 ? "+" + b : b}`
+        };
+      } else {
+        const a = Math.floor(random() * 5) - 2;
+        const b = Math.floor(random() * 10) - 5;
+        const c = Math.floor(random() * 10) - 5;
+        return {
+          func: x => a * x * x + b * x + c,
+          expression: `${a}*x*x${b >= 0 ? "+" + b : b}*x${c >= 0 ? "+" + c : c}`
+        };
+      }
+    }
+
+    const today = new Date();
+    const seed = parseInt(`${today.getFullYear()}${today.getMonth() + 1}${today.getDate()}`);
+    const generated = generateFunction(seed);
+    const secret = generated.func;
+    const correctExpression = generated.expression;
+
+    let attempts = 0;
+    const maxAttempts = 5;
+
+    function testValue() {
+      const x = parseFloat(document.getElementById("inputX").value);
+      const testBtn = document.getElementById("test");
+
+      if (attempts >= maxAttempts) {
+        return;
+      }
+      if (isNaN(x)) return;
+
+      const y = secret(x);
+      attempts++;
+      testBtn.textContent = `Testar ${5 - attempts}/5`
+      const p = document.createElement("p");
+      const text = document.createTextNode(`f(${x}) = ${y}`);
+      p.appendChild(text);
+      document.getElementById("output").appendChild(p);
+    }
+
+    function checkFunction() {
+      const input = document.getElementById("guess").value;
+      try {
+        const userFunc = new Function("x", "return " + input + ";");
+
+        const testValues = [0, 1, 2, 3];
+        for (let x of testValues) {
+          if (userFunc(x) !== secret(x)) {
+            document.getElementById("resultado").innerText = `❌ Não é a função correta.`;
+            return;
+          }
+        }
+        document.getElementById("resultado").innerText = `✅ Parabéns! Você descobriu a função!`;
+      } catch (e) {
+        document.getElementById("resultado").innerText = "⚠️ Erro ao interpretar a função.";
+      }
+    }
+  </script>
+</body>
+
+</html>
